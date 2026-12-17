@@ -1,0 +1,8 @@
+# Preserve the original bytes of checksummed inputs, reviews and reports.
+*.csv -text
+*.json -text
+*.jsonl -text
+*.joblib binary
+*.png binary
+reports/*.md -text
+*.py text eol=lf

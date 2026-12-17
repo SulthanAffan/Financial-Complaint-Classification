@@ -1,0 +1,83 @@
+{
+  "model": "word TF-IDF + LinearSVC",
+  "split_sha256": "0818240480a392a5aeaf2905b1a69406a4ccedb76c8f164ea6997a27eb2f4174",
+  "seed": 42,
+  "threshold_source": "January validation",
+  "target_validation_coverage": 0.8,
+  "top_two_margin_threshold": 0.4471029945784075,
+  "validation": {
+    "rows": 450,
+    "coverage": 0.8,
+    "accepted": 360,
+    "needs_review": 90,
+    "all_accuracy": 0.8888888888888888,
+    "all_macro_f1": 0.8880837502795986,
+    "accepted_accuracy": 0.9583333333333334,
+    "accepted_errors": 15,
+    "by_actual_class": {
+      "Checking or savings account": {
+        "rows": 90,
+        "accepted": 86,
+        "accepted_errors": 0
+      },
+      "Credit card": {
+        "rows": 90,
+        "accepted": 60,
+        "accepted_errors": 10
+      },
+      "Debt collection": {
+        "rows": 90,
+        "accepted": 76,
+        "accepted_errors": 2
+      },
+      "Mortgage": {
+        "rows": 90,
+        "accepted": 66,
+        "accepted_errors": 0
+      },
+      "Student loan": {
+        "rows": 90,
+        "accepted": 72,
+        "accepted_errors": 3
+      }
+    }
+  },
+  "february_test": {
+    "rows": 750,
+    "coverage": 0.7293333333333333,
+    "accepted": 547,
+    "needs_review": 203,
+    "all_accuracy": 0.892,
+    "all_macro_f1": 0.8928374348027568,
+    "accepted_accuracy": 0.9634369287020109,
+    "accepted_errors": 20,
+    "by_actual_class": {
+      "Checking or savings account": {
+        "rows": 150,
+        "accepted": 88,
+        "accepted_errors": 5
+      },
+      "Credit card": {
+        "rows": 150,
+        "accepted": 104,
+        "accepted_errors": 9
+      },
+      "Debt collection": {
+        "rows": 150,
+        "accepted": 106,
+        "accepted_errors": 1
+      },
+      "Mortgage": {
+        "rows": 150,
+        "accepted": 128,
+        "accepted_errors": 2
+      },
+      "Student loan": {
+        "rows": 150,
+        "accepted": 121,
+        "accepted_errors": 3
+      }
+    }
+  },
+  "model_sha256": "49421cf6b9ceae86ed606955de5b3d083638dc2cc19cdc0b3ac82acce590a034"
+}

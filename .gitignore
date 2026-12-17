@@ -1,0 +1,49 @@
+# Local environment and private settings
+.DS_Store
+Thumbs.db
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+.streamlit/secrets.toml
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.mplconfig/
+.vscode/
+.idea/
+*.tmp
+*.log
+*.bak
+*~
+
+# Private data and local model files
+/CCDB_Export_*.csv
+/CCDB_Export_*.zip
+/data/
+/models/
+/checkpoints/
+*.joblib
+*.safetensors
+*.pt
+*.pth
+temporal_predictions.csv
+*_test_predictions.csv
+
+# Retain only the reference temporal artifacts
+/experiments/*
+!/experiments/temporal_probe/
+/experiments/temporal_probe/*
+!/experiments/temporal_probe/linear_model.joblib
+!/experiments/temporal_probe/linear_summary.json
+!/experiments/temporal_probe/distilbert_summary.json
+!/experiments/temporal_probe/split_audit.json
+
+# Recorded inputs for language replay
+/reports/*
+!/reports/language_detection_v2.jsonl
+/reviews/*
+!/reviews/language_review_en_v2.csv

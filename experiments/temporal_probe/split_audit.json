@@ -1,0 +1,64 @@
+{
+  "seed": 42,
+  "source_sha256": "b1a6a0d3b5f3a09723da8cce28a595342b586aa1629bbc8ed1e103cb295c8b06",
+  "official_subset_sha256": "ef6fb11335835a97f68a645cc6c06eb88bbb1e7fa1364453d876e01d9d45367f",
+  "split_sha256": "0818240480a392a5aeaf2905b1a69406a4ccedb76c8f164ea6997a27eb2f4174",
+  "excluded_official_ids": 5000,
+  "eligible_after_official_id_exclusion": {
+    "2025-01": {
+      "Checking or savings account": 8994,
+      "Credit card": 3135,
+      "Debt collection": 6935,
+      "Mortgage": 767,
+      "Student loan": 627
+    },
+    "2025-02": {
+      "Checking or savings account": 2853,
+      "Credit card": 2278,
+      "Debt collection": 4825,
+      "Mortgage": 563,
+      "Student loan": 534
+    }
+  },
+  "candidate_sample_per_class": {
+    "2025-01": 450,
+    "2025-02": 250
+  },
+  "similarity_pairs": {
+    "cosine_including_near_threshold": 2424,
+    "token_order": 1514,
+    "containment": 7,
+    "union": 2516,
+    "cross_month_pairs": 219
+  },
+  "february_rows_purged_by_class": {
+    "Checking or savings account": 6,
+    "Credit card": 0,
+    "Debt collection": 5,
+    "Mortgage": 1,
+    "Student loan": 0
+  },
+  "final_counts": {
+    "train": {
+      "Checking or savings account": 360,
+      "Credit card": 360,
+      "Debt collection": 360,
+      "Mortgage": 360,
+      "Student loan": 360
+    },
+    "validation": {
+      "Checking or savings account": 90,
+      "Credit card": 90,
+      "Debt collection": 90,
+      "Mortgage": 90,
+      "Student loan": 90
+    },
+    "test": {
+      "Checking or savings account": 150,
+      "Credit card": 150,
+      "Debt collection": 150,
+      "Mortgage": 150,
+      "Student loan": 150
+    }
+  }
+}

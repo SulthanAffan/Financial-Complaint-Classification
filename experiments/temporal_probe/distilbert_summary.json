@@ -1,0 +1,91 @@
+{
+  "model": "frozen DistilBERT + LinearSVC",
+  "encoder": "distilbert/distilbert-base-uncased",
+  "encoder_revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+  "supplied_local_encoder": false,
+  "max_tokens": 128,
+  "pooling": "attention-masked mean",
+  "pytorch": "2.10.0+cpu",
+  "transformers": "4.57.3",
+  "device": "cpu",
+  "split_sha256": "0818240480a392a5aeaf2905b1a69406a4ccedb76c8f164ea6997a27eb2f4174",
+  "seed": 42,
+  "threshold_source": "January validation",
+  "target_validation_coverage": 0.8,
+  "top_two_margin_threshold": 0.2917854060927345,
+  "validation": {
+    "rows": 450,
+    "coverage": 0.8,
+    "accepted": 360,
+    "needs_review": 90,
+    "all_accuracy": 0.8066666666666666,
+    "all_macro_f1": 0.8037269981534454,
+    "accepted_accuracy": 0.8972222222222223,
+    "accepted_errors": 37,
+    "by_actual_class": {
+      "Checking or savings account": {
+        "rows": 90,
+        "accepted": 84,
+        "accepted_errors": 0
+      },
+      "Credit card": {
+        "rows": 90,
+        "accepted": 58,
+        "accepted_errors": 17
+      },
+      "Debt collection": {
+        "rows": 90,
+        "accepted": 71,
+        "accepted_errors": 6
+      },
+      "Mortgage": {
+        "rows": 90,
+        "accepted": 73,
+        "accepted_errors": 8
+      },
+      "Student loan": {
+        "rows": 90,
+        "accepted": 74,
+        "accepted_errors": 6
+      }
+    }
+  },
+  "february_test": {
+    "rows": 750,
+    "coverage": 0.6546666666666666,
+    "accepted": 491,
+    "needs_review": 259,
+    "all_accuracy": 0.7453333333333333,
+    "all_macro_f1": 0.745587286362051,
+    "accepted_accuracy": 0.8676171079429735,
+    "accepted_errors": 65,
+    "by_actual_class": {
+      "Checking or savings account": {
+        "rows": 150,
+        "accepted": 84,
+        "accepted_errors": 18
+      },
+      "Credit card": {
+        "rows": 150,
+        "accepted": 85,
+        "accepted_errors": 21
+      },
+      "Debt collection": {
+        "rows": 150,
+        "accepted": 96,
+        "accepted_errors": 11
+      },
+      "Mortgage": {
+        "rows": 150,
+        "accepted": 117,
+        "accepted_errors": 7
+      },
+      "Student loan": {
+        "rows": 150,
+        "accepted": 109,
+        "accepted_errors": 8
+      }
+    }
+  },
+  "model_sha256": "deac13e00883f6054c8e0a63cd729c72971b8225e710cdcc7a7e5c261973910e"
+}

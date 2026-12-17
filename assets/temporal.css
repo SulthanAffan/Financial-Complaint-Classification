@@ -1,0 +1,174 @@
+.stApp {
+    --page-background: #EFEEE8;
+    --form-background: #FDFCF8;
+    --result-background: #E7EDE5;
+    --primary-action: #174B3D;
+    /* Streamlit bundles Source Sans 3 and Source Serif 4 under these family names. */
+    --body-font: "Source Sans", sans-serif;
+    --title-font: "Source Serif", Georgia, serif;
+    background: var(--page-background);
+    color: #1c2b23;
+    font-family: var(--body-font);
+    font-weight: 400;
+}
+
+.stApp :is(p, label, button, input, textarea, [role="option"]) {
+    font-family: var(--body-font);
+}
+
+.stApp :is(p, input, textarea) {
+    font-weight: 400;
+}
+
+.stApp :is(label, label p, button, button p, [data-testid="stWidgetLabel"] p) {
+    font-weight: 600;
+}
+
+.stApp [data-testid="stHeader"] {
+    background: var(--page-background);
+}
+
+.stApp [data-testid="stMainBlockContainer"] {
+    max-width: 58rem;
+    padding: 3.75rem clamp(1rem, 4vw, 2.5rem) 3rem;
+}
+
+.st-key-finance-header {
+    position: relative;
+    isolation: isolate;
+    justify-content: center;
+    min-height: 7.75rem;
+    padding: 1rem clamp(1rem, 3vw, 1.75rem);
+    overflow: hidden;
+    background: #e1e7d8;
+    border: 1px solid #d5ddcf;
+    border-radius: .5rem;
+}
+
+.st-key-finance-header > [data-testid="stElementContainer"]:has([data-testid="stImage"]) {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+}
+
+.st-key-finance-header [data-testid="stImage"],
+.st-key-finance-header img {
+    width: 100%;
+    height: 100%;
+}
+
+.st-key-finance-header img {
+    display: block;
+    object-fit: cover;
+    object-position: right center;
+}
+
+.st-key-finance-header h1 {
+    max-width: 60%;
+    padding: 0;
+    color: #1a2b21;
+    font: 600 clamp(1.5rem, 3.5vw, 2.125rem) / 1.15 var(--title-font);
+}
+
+.st-key-complaint-workspace {
+    background: var(--form-background);
+    border: 1px solid #d5ddcf;
+    border-radius: .5rem;
+    padding: clamp(.875rem, 2.5vw, 1.5rem);
+}
+
+.st-key-complaint-workspace [data-testid="stRadio"] {
+    border-bottom: 1px solid #dee5da;
+    padding-bottom: .75rem;
+}
+
+.st-key-complaint-workspace [data-testid="stFileUploaderDropzone"] {
+    background: var(--result-background);
+}
+
+.stApp .st-key-complaint-workspace :is([data-baseweb="textarea"], [data-baseweb="textarea"] > div, [data-baseweb="select"] > div) {
+    background: var(--form-background);
+    border-color: #ccd7cb;
+}
+
+.stApp .st-key-complaint-workspace :is([data-baseweb="textarea"], [data-baseweb="select"] > div):focus-within {
+    border-color: var(--primary-action);
+}
+
+.st-key-complaint-workspace button[data-testid^="stBaseButton-primary"]:not(:disabled) {
+    background: var(--primary-action);
+    border-color: var(--primary-action);
+    color: #fff;
+}
+
+.st-key-complaint-workspace button[data-testid^="stBaseButton-primary"]:not(:disabled):hover {
+    background: #123D32;
+    border-color: #123D32;
+}
+
+.st-key-single-result {
+    min-height: 10rem;
+    background: var(--result-background);
+    border: 1px solid #dce5d9;
+    border-radius: .5rem;
+    padding: 1rem;
+}
+
+.st-key-single-result h3 {
+    margin-bottom: .375rem;
+    padding: 0;
+    color: #1a2b21;
+    font: 600 1.125rem / 1.3 var(--body-font);
+}
+
+.stApp .batch-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .125rem .375rem;
+    margin: 0;
+    padding: .4rem .5rem;
+    list-style: none;
+    background: #f4f7f1;
+    border: 1px solid #dee5da;
+    border-radius: .5rem;
+    font-size: .875rem;
+}
+
+.stApp .batch-summary li {
+    display: flex;
+    align-items: baseline;
+    gap: .25rem;
+    margin: 0;
+    padding: .15rem .25rem;
+    font-size: inherit;
+    white-space: nowrap;
+}
+
+.batch-summary-review {
+    background: #fff0cc;
+    color: #67450e;
+    border-radius: .25rem;
+}
+
+.st-key-review-status [data-testid="stAlertContainer"] {
+    background: #fff0cc;
+    color: #67450e;
+}
+
+.st-key-unprocessed-status [data-testid="stAlertContainer"] {
+    background: var(--result-background);
+    color: #354539;
+}
+
+@media (max-width: 700px) {
+    .st-key-single-complaint > [data-testid="stHorizontalBlock"] {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .st-key-single-complaint > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+        flex: 0 0 auto;
+        width: 100%;
+        min-width: 0;
+    }
+}

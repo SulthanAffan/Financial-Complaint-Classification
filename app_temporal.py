@@ -1,0 +1,193 @@
+"""Optional Streamlit demo for the January LinearSVC and its review policy."""
+import hashlib
+import io
+import json
+from pathlib import Path
+
+import joblib
+import numpy as np
+import pandas as pd
+import streamlit as st
+from sklearn.pipeline import Pipeline
+from sklearn.svm import LinearSVC
+
+from complaint_demo import (
+    MAX_BYTES, PROCESSED, UNPROCESSED, CsvInputError, annotate_batch, download_csv,
+    filter_results, parse_csv, predict_narratives,
+)
+from scripts.audit_source import LABELS
+from scripts.temporal_review import REVIEW, accept_predictions
+
+ROOT = Path(__file__).resolve().parent
+ASSETS = ROOT / "assets"
+RUN = ROOT / "experiments/temporal_probe"
+REVIEW_REASON = "The two leading product scores are too close for automatic classification."
+ALL = "All"
+EXAMPLES = {
+    "Mortgage": "My mortgage servicer changed the escrow payment and my mortgage statement shows an incorrect balance.",
+    REVIEW: "A debt collector keeps contacting me about a credit card charge I disputed with my bank.",
+}
+
+
+def render_header():
+    st.html(ASSETS / "temporal.css")
+    with st.container(key="finance-header", gap=None):
+        st.image(ASSETS / "finance-background.png", width="stretch")
+        st.title("Financial Complaint Classifier", anchor=False)
+
+
+@st.cache_resource
+def model_policy():
+    summary = json.loads((RUN / "linear_summary.json").read_text(encoding="utf-8"))
+    payload = (RUN / "linear_model.joblib").read_bytes()
+    if hashlib.sha256(payload).hexdigest() != summary["model_sha256"]:
+        raise ValueError("Temporal model checksum does not match its evaluation record.")
+    model = joblib.load(io.BytesIO(payload))
+    if (
+        not isinstance(model, Pipeline)
+        or not isinstance(model.named_steps.get("classifier"), LinearSVC)
+        or tuple(model.classes_) != LABELS
+    ):
+        raise ValueError("The temporal model artifact has an unexpected type or label order.")
+    return model, float(summary["top_two_margin_threshold"])
+
+
+def predict_temporal(texts, model, threshold):
+    features = model.named_steps["tfidf"].transform(texts)
+    active = np.flatnonzero(np.diff(features.indptr))
+    answers = [None] * len(texts)
+    if len(active):
+        scores = model.named_steps["classifier"].decision_function(features[active])
+        accepted = accept_predictions(scores, threshold)
+        labels = model.classes_[np.argmax(scores, axis=1)]
+        for index, label, keep in zip(active, labels, accepted, strict=True):
+            answers[index] = str(label) if keep else REVIEW
+    return answers
+
+
+def batch_predictions(frame, column, predict):
+    output = annotate_batch(frame, column, predict)
+    product, status, reason = output.columns[-3:]
+    flagged = output[product].eq(REVIEW)
+    output.loc[flagged, [product, status, reason]] = ["", REVIEW, REVIEW_REASON]
+    return output
+
+
+def load_example():
+    example = st.session_state["temporal_example"]
+    if example is not None:
+        st.session_state["temporal_narrative"] = EXAMPLES[example]
+        st.session_state["temporal_example"] = None
+
+
+def single(predict):
+    with st.container(key="single-complaint"):
+        form_column, result_column = st.columns([3, 2], gap="medium")
+
+    with form_column:
+        st.selectbox(
+            "Try an example", list(EXAMPLES), index=None, key="temporal_example", on_change=load_example,
+            placeholder="Try an example", label_visibility="collapsed", width=220,
+        )
+        with st.form("single", border=False):
+            narrative = st.text_area(
+                "Complaint narrative", key="temporal_narrative", max_chars=30_000, height=160,
+                placeholder="Describe the complaint in English.",
+            )
+            submitted = st.form_submit_button("Classify complaint", type="primary")
+
+    with result_column, st.container(key="single-result"):
+        st.subheader("Classification result", anchor=False)
+        if not submitted:
+            st.write("Enter a complaint, then select Classify complaint.")
+            return
+        result = predict_narratives([narrative], predict)[0]
+        if result.product == REVIEW:
+            with st.container(key="review-status"):
+                st.warning(f"**{REVIEW}**\n\n{REVIEW_REASON}")
+        elif result.status == UNPROCESSED:
+            with st.container(key="unprocessed-status"):
+                st.info(f"**{UNPROCESSED}**\n\n{result.reason}")
+        else:
+            st.success(
+                f"**{PROCESSED}** · {result.product}\n\n"
+                "The top product score cleared the required margin over the next score."
+            )
+
+
+def review_color(status):
+    return "background-color: #fff0cc; color: #67450e" if status == REVIEW else ""
+
+
+def batch(predict):
+    upload = st.file_uploader("Upload CSV", type="csv", help=f"Up to {MAX_BYTES:,} bytes and 5,000 rows.")
+    if upload is None:
+        return
+    payload = upload.getvalue()
+    try:
+        frame = parse_csv(payload)
+    except CsvInputError as exc:
+        st.error(str(exc))
+        return
+    column = st.selectbox("Narrative column", list(frame.columns), index=None)
+    key = (hashlib.sha256(payload).hexdigest(), column)
+    if st.button("Classify CSV", type="primary", disabled=column is None):
+        st.session_state["temporal_batch"] = (key, batch_predictions(frame, column, predict))
+    saved = st.session_state.get("temporal_batch")
+    if saved is None or saved[0] != key:
+        return
+    show_batch_results(saved[1], frame.columns)
+
+
+def show_batch_results(output, input_columns):
+    product, status, reason = output.columns[-3:]
+    counts = output[status].value_counts()
+    st.html(f"""
+        <ul class="batch-summary" aria-label="Classification totals">
+            <li>{PROCESSED} <strong>{counts.get(PROCESSED, 0)}</strong></li>
+            <li class="batch-summary-review">{REVIEW} <strong>{counts.get(REVIEW, 0)}</strong></li>
+            <li>{UNPROCESSED} <strong>{counts.get(UNPROCESSED, 0)}</strong></li>
+        </ul>
+    """)
+    product_filter, status_filter = st.columns(2)
+    selected_product = product_filter.selectbox("Product", (ALL, *LABELS))
+    selected_status = status_filter.selectbox("Status", (ALL, PROCESSED, REVIEW, UNPROCESSED))
+    shown = filter_results(
+        output,
+        product=None if selected_product == ALL else selected_product,
+        status=None if selected_status == ALL else selected_status,
+    )
+    display = shown
+    if shown.size <= pd.options.styler.render.max_elements:
+        display = shown.style.map(review_color, subset=[status])
+    st.dataframe(
+        display,
+        hide_index=True,
+        column_order=[product, status, reason, *input_columns],
+        column_config={reason: st.column_config.TextColumn(width=270)},
+    )
+    st.download_button("Download filtered CSV", download_csv(shown), "temporal_predictions.csv", "text/csv")
+
+
+def main():
+    st.set_page_config(page_title="Financial Complaint Classifier")
+    render_header()
+    try:
+        model, threshold = model_policy()
+    except (OSError, ValueError, KeyError) as exc:
+        st.error(f"Temporal artifacts are unavailable. See README_temporal.md. {exc}")
+        return
+
+    def predict(texts):
+        return predict_temporal(texts, model, threshold)
+
+    with st.container(key="complaint-workspace"):
+        mode = st.radio("Demo mode", ("Single Complaint", "Batch CSV"), horizontal=True, label_visibility="collapsed")
+        if mode == "Single Complaint":
+            single(predict)
+        else:
+            batch(predict)
+
+
+if __name__ == "__main__":
+    main()
