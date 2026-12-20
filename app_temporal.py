@@ -141,7 +141,29 @@ def batch(predict, review_reasons):
     except CsvInputError as exc:
         st.error(str(exc))
         return
-    column = st.selectbox("Narrative column", list(frame.columns), index=None)
+    # Preserve identifiers in the export, but keep them out of the text selector.
+    candidates = []
+    for name in frame.columns:
+        normalized = name.strip().casefold().replace("_", " ").replace("-", " ")
+        if normalized == "id" or normalized.endswith(" id") or normalized in {
+            "caseid", "complaintid", "customerid", "recordid", "ticketid", "rowid"
+        }:
+            continue
+        if any(any(ch.isalpha() for ch in value) for value in frame[name]):
+            candidates.append(name)
+    if not candidates:
+        st.warning("No complaint text found. Upload a CSV with a column of written complaints.")
+        return
+    if len(candidates) == 1:
+        column = candidates[0]
+        st.text(f"Complaint text column: {column}")
+    else:
+        preferred = [i for i, name in enumerate(candidates)
+                     if name.strip().casefold() in {"narrative", "consumer complaint narrative"}]
+        column = st.selectbox("Complaint text column", candidates,
+                              index=preferred[0] if len(preferred) == 1 else None,
+                              placeholder="Choose the column containing the complaints")
+
     key = (hashlib.sha256(payload).hexdigest(), column)
     if st.button("Classify CSV", type="primary", disabled=column is None):
         st.session_state["temporal_batch"] = (key, batch_predictions(frame, column, predict, review_reasons))

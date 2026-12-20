@@ -2,7 +2,7 @@
 
 **[Live demo · Open the Financial Complaint Classifier](https://financial-complaint-classifier-group6.streamlit.app/)**
 
-Choose **Try an example** and click **Classify complaint**, or upload [demo_batch.csv](examples/demo_batch.csv) in **Batch CSV** mode and select the `Narrative` column. Use synthetic complaints only. Do not enter personal or financial information.
+Choose **Try an example** and click **Classify complaint**, or upload [demo_batch.csv](examples/demo_batch.csv) in **Batch CSV** mode and click **Classify CSV**. Use synthetic complaints only. Do not enter personal or financial information.
 
 We trained two classifiers on English complaints received by the Consumer Financial Protection Bureau (CFPB) in January 2025. We tested both models on February complaints. We chose TF-IDF + LinearSVC for the app because it had the higher macro-F1 on the January validation set.
 
@@ -43,7 +43,7 @@ The dropdown contains a selection of examples. You can type complaints about any
 
 > My mortgage servicer charged me a late fee even though I paid my monthly mortgage payment on time.
 
-In **Batch CSV**, upload [demo_batch.csv](examples/demo_batch.csv), select the `Narrative` column and click *Classify CSV*. The first row uses the example above.
+In **Batch CSV**, upload [demo_batch.csv](examples/demo_batch.csv). The app automatically selects `Narrative`. Click *Classify CSV*. The first row uses the example above.
 
 | Row | Status | Product | Reason |
 |---|---|---|---|
@@ -55,7 +55,7 @@ For **Needs review**, the app names the two highest-scoring categories for that 
 
 Unprocessed also covers whitespace-only text, complaints over 30,000 characters and text with no terms in the model’s vocabulary.
 
-For [synthetic_complaints.csv](examples/synthetic_complaints.csv), select the lowercase `narrative` column. Keep demo data synthetic. Use UTF-8, unique nonempty column names and the same number of fields in every row. The app accepts 1 to 5,000 data rows and files up to 10,000,000 bytes.
+For [synthetic_complaints.csv](examples/synthetic_complaints.csv), the app preselects `narrative`. If several text columns are available, check the selection before classifying. The app excludes common ID headers and columns without letters from the selector. It keeps IDs in the results and the downloaded CSV. Keep demo data synthetic. Use UTF-8, unique nonempty column names and the same number of fields in every row. The app accepts 1 to 5,000 data rows and files up to 10,000,000 bytes.
 
 Filter by product or status, then select *Download filtered CSV*. The download, `temporal_predictions.csv`, keeps the original columns for the rows you selected and adds Predicted Product, Status and Reason. If a column name already exists, the app adds a number to the new name.
 
