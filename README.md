@@ -1,10 +1,14 @@
 # Financial Complaint Classification · Group 6
 
+**[Live demo · Open the Financial Complaint Classifier](https://financial-complaint-classifier-group6.streamlit.app/)**
+
+Choose **Try an example** and click **Classify complaint**, or upload [demo_batch.csv](examples/demo_batch.csv) in **Batch CSV** mode and select the `Narrative` column. Use synthetic complaints only. Do not enter personal or financial information.
+
 We trained two classifiers on English complaints received by the Consumer Financial Protection Bureau (CFPB) in January 2025. We tested both models on February complaints. We chose TF-IDF + LinearSVC for the app because it had the higher macro-F1 on the January validation set.
 
 The app suggests a product or flags the complaint for review. The five labels are Checking or savings account, Credit card, Debt collection, Mortgage and Student loan.
 
-## Run the app
+## Run the app locally
 
 The trained model comes with the project. You can try the app without downloading the CFPB data or DistilBERT. Only load model files from a source you trust.
 
@@ -21,9 +25,21 @@ In Windows PowerShell, create the environment with `py -3.13 -m venv .venv` and 
 
 Open [http://127.0.0.1:8501](http://127.0.0.1:8501). If that port is busy, change 8501 to 8502 in the command and the URL. Keep the terminal open while you use the app. Press Ctrl+C to stop it.
 
+## Deploy on Streamlit Community Cloud
+
+Select the `main` branch, set the entry point to `app_temporal.py` and choose Python 3.13 in Advanced settings. The root [requirements.txt](requirements.txt) loads the same dependencies as the local demo. The app needs no API keys.
+
 ## Try a complaint or a CSV
 
-In **Single Complaint**, type a complaint or choose *Try an example*. Click *Classify complaint* to see the result. Here’s a mortgage example.
+In **Single Complaint**, enter an English complaint or select one of the three options under *Try an example*. Click *Classify complaint*.
+
+| Example | Expected result |
+|---|---|
+| Checking or savings account | Processed · Checking or savings account |
+| Credit card | Processed · Credit card |
+| Needs review | The two highest-scoring categories are Credit card and Debt collection. The app withholds the product label. |
+
+The dropdown contains a selection of examples. You can type complaints about any of the five products. For example, paste this text to try Mortgage.
 
 > My mortgage servicer charged me a late fee even though I paid my monthly mortgage payment on time.
 
@@ -35,7 +51,7 @@ In **Batch CSV**, upload [demo_batch.csv](examples/demo_batch.csv), select the `
 | 2 | Needs review | Blank | The two leading scores are too close to choose a product. |
 | 3 | Unprocessed | Blank | The complaint is empty. |
 
-A tie for first place also triggers Needs review. The app flags the case without forwarding it to a reviewer.
+For **Needs review**, the app names the two highest-scoring categories for that complaint in the warning or the CSV Reason column. These are candidates for review. A tie for first place also triggers Needs review. The app flags the case without forwarding it to a reviewer.
 
 Unprocessed also covers whitespace-only text, complaints over 30,000 characters and text with no terms in the model’s vocabulary.
 
