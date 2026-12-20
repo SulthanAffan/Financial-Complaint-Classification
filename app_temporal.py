@@ -141,31 +141,40 @@ def batch(predict, review_reasons):
     except CsvInputError as exc:
         st.error(str(exc))
         return
-    # Preserve identifiers in the export, but keep them out of the text selector.
-    candidates = []
-    for name in frame.columns:
-        normalized = name.strip().casefold().replace("_", " ").replace("-", " ")
-        if normalized == "id" or normalized.endswith(" id") or normalized in {
-            "caseid", "complaintid", "customerid", "recordid", "ticketid", "rowid"
-        }:
-            continue
-        if any(any(ch.isalpha() for ch in value) for value in frame[name]):
-            candidates.append(name)
-    if not candidates:
-        st.warning("No complaint text found. Upload a CSV with a column of written complaints.")
-        return
-    if len(candidates) == 1:
-        column = candidates[0]
+    headers = {
+        name: " ".join(name.casefold().replace("_", " ").replace("-", " ").split())
+        for name in frame.columns
+    }
+    narratives = [name for name, label in headers.items() if label == "narrative"]
+    if not narratives:
+        narratives = [name for name, label in headers.items() if label == "consumer complaint narrative"]
+
+    if len(narratives) == 1:
+        column = narratives[0]
         st.text(f"Complaint text column: {column}")
     else:
-        preferred = [i for i, name in enumerate(candidates)
-                     if name.strip().casefold() in {"narrative", "consumer complaint narrative"}]
-        column = st.selectbox("Complaint text column", candidates,
-                              index=preferred[0] if len(preferred) == 1 else None,
-                              placeholder="Choose the column containing the complaints")
+        candidates = narratives or [
+            name for name, label in headers.items()
+            if label not in {"id", "caseid", "complaintid", "customerid", "recordid", "ticketid", "rowid"}
+            and not label.endswith(" id")
+            and any(any(ch.isalpha() for ch in value) for value in frame[name])
+        ]
+        if not candidates:
+            st.warning("No complaint text found. Upload a CSV with a column of written complaints.")
+            return
+        column = st.selectbox(
+            "Complaint text column", candidates, index=None,
+            placeholder="Choose the column containing the complaints",
+        )
+        if column is None:
+            return
+
+    if not any(value.strip() for value in frame[column]):
+        st.warning("The narrative column is empty. Please provide complaint text.")
+        return
 
     key = (hashlib.sha256(payload).hexdigest(), column)
-    if st.button("Classify CSV", type="primary", disabled=column is None):
+    if st.button("Classify CSV", type="primary"):
         st.session_state["temporal_batch"] = (key, batch_predictions(frame, column, predict, review_reasons))
     saved = st.session_state.get("temporal_batch")
     if saved is None or saved[0] != key:
