@@ -1,4 +1,3 @@
-"""Optional Streamlit demo for the January LinearSVC and its review policy."""
 import hashlib
 import io
 import json
