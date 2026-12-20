@@ -24,7 +24,8 @@ RUN = ROOT / "experiments/temporal_probe"
 REVIEW_REASON = "The two leading product scores are too close for automatic classification."
 ALL = "All"
 EXAMPLES = {
-    "Mortgage": "My mortgage servicer changed the escrow payment and my mortgage statement shows an incorrect balance.",
+    "Checking or savings account": "I was charged an overdraft fee on my checking account after a deposit reached the bank.",
+    "Credit card": "A merchant charged my credit card twice for the same purchase and the card issuer denied my billing dispute.",
     REVIEW: "A debt collector keeps contacting me about a credit card charge I disputed with my bank.",
 }
 
@@ -52,24 +53,36 @@ def model_policy():
     return model, float(summary["top_two_margin_threshold"])
 
 
-def predict_temporal(texts, model, threshold):
+def predict_temporal(texts, model, threshold, *, review_reasons=None):
     features = model.named_steps["tfidf"].transform(texts)
     active = np.flatnonzero(np.diff(features.indptr))
     answers = [None] * len(texts)
     if len(active):
         scores = model.named_steps["classifier"].decision_function(features[active])
         accepted = accept_predictions(scores, threshold)
-        labels = model.classes_[np.argmax(scores, axis=1)]
-        for index, label, keep in zip(active, labels, accepted, strict=True):
-            answers[index] = str(label) if keep else REVIEW
+        top_two = np.argsort(-scores, axis=1, kind="stable")[:, :2]
+        for index, (first, second), keep in zip(active, top_two, accepted, strict=True):
+            leader = str(model.classes_[first])
+            answers[index] = leader if keep else REVIEW
+            if not keep and review_reasons is not None:
+                runner_up = str(model.classes_[second])
+                review_reasons[texts[index]] = (
+                    f"The scores for {leader} and {runner_up} are too close "
+                    "to choose a category automatically."
+                )
     return answers
 
 
-def batch_predictions(frame, column, predict):
+def batch_predictions(frame, column, predict, review_reasons=None):
     output = annotate_batch(frame, column, predict)
     product, status, reason = output.columns[-3:]
     flagged = output[product].eq(REVIEW)
-    output.loc[flagged, [product, status, reason]] = ["", REVIEW, REVIEW_REASON]
+    output.loc[flagged, [product, status]] = ["", REVIEW]
+    if flagged.any():
+        reasons = review_reasons or {}
+        output.loc[flagged, reason] = [
+            reasons.get(text, REVIEW_REASON) for text in frame.loc[flagged, column]
+        ]
     return output
 
 
@@ -80,7 +93,7 @@ def load_example():
         st.session_state["temporal_example"] = None
 
 
-def single(predict):
+def single(predict, review_reasons):
     with st.container(key="single-complaint"):
         form_column, result_column = st.columns([3, 2], gap="medium")
 
@@ -91,7 +104,7 @@ def single(predict):
         )
         with st.form("single", border=False):
             narrative = st.text_area(
-                "Complaint narrative", key="temporal_narrative", max_chars=30_000, height=160,
+                "Please put your complaint below.", key="temporal_narrative", max_chars=30_000, height=160,
                 placeholder="Describe the complaint in English.",
             )
             submitted = st.form_submit_button("Classify complaint", type="primary")
@@ -104,7 +117,7 @@ def single(predict):
         result = predict_narratives([narrative], predict)[0]
         if result.product == REVIEW:
             with st.container(key="review-status"):
-                st.warning(f"**{REVIEW}**\n\n{REVIEW_REASON}")
+                st.warning(f"**{REVIEW}**\n\n{review_reasons.get(narrative, REVIEW_REASON)}")
         elif result.status == UNPROCESSED:
             with st.container(key="unprocessed-status"):
                 st.info(f"**{UNPROCESSED}**\n\n{result.reason}")
@@ -119,7 +132,7 @@ def review_color(status):
     return "background-color: #fff0cc; color: #67450e" if status == REVIEW else ""
 
 
-def batch(predict):
+def batch(predict, review_reasons):
     upload = st.file_uploader("Upload CSV", type="csv", help=f"Up to {MAX_BYTES:,} bytes and 5,000 rows.")
     if upload is None:
         return
@@ -132,7 +145,7 @@ def batch(predict):
     column = st.selectbox("Narrative column", list(frame.columns), index=None)
     key = (hashlib.sha256(payload).hexdigest(), column)
     if st.button("Classify CSV", type="primary", disabled=column is None):
-        st.session_state["temporal_batch"] = (key, batch_predictions(frame, column, predict))
+        st.session_state["temporal_batch"] = (key, batch_predictions(frame, column, predict, review_reasons))
     saved = st.session_state.get("temporal_batch")
     if saved is None or saved[0] != key:
         return
@@ -178,15 +191,18 @@ def main():
         st.error(f"Temporal artifacts are unavailable. See README_temporal.md. {exc}")
         return
 
+    # Keep explanations local to this run. Identical inputs have identical scores.
+    review_reasons = {}
+
     def predict(texts):
-        return predict_temporal(texts, model, threshold)
+        return predict_temporal(texts, model, threshold, review_reasons=review_reasons)
 
     with st.container(key="complaint-workspace"):
         mode = st.radio("Demo mode", ("Single Complaint", "Batch CSV"), horizontal=True, label_visibility="collapsed")
         if mode == "Single Complaint":
-            single(predict)
+            single(predict, review_reasons)
         else:
-            batch(predict)
+            batch(predict, review_reasons)
 
 
 if __name__ == "__main__":
